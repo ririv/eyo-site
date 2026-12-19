@@ -1,0 +1,100 @@
+---
+interface Props { lang: 'en' | 'zh' }
+const zh = Astro.props.lang === 'zh';
+const t = (en: string, cn: string) => zh ? cn : en;
+const amounts = [180, 230, 160, 310, 420, 270];
+const months = zh ? ['1月','2月','3月','4月','5月','6月'] : ['Jan','Feb','Mar','Apr','May','Jun'];
+---
+<section id="features" class="features">
+  <div class="wrap">
+    <h2>{t('Start','从')} <em>{t('local.','本地开始。')}</em></h2>
+    <div class="scenes">
+      <fieldset>
+        <legend class="sr-only">{t('Choose an example','选择示例')}</legend>
+        <label>
+          <input type="radio" name="example" value="file" class="sr-only" checked />
+          <span>{t('On your phone','本机处理')}</span>
+          <small>{t('Choose a file and ask Eyo to turn the numbers into a chart. The script runs on your phone.','选取文件，告诉 Eyo 想看什么。脚本在手机上运行，把数字变成图表。')}</small>
+        </label>
+        <label>
+          <input type="radio" name="example" value="ssh" class="sr-only" />
+          <span>{t('Connect over SSH','连接远程设备')}</span>
+          <small>{t('Inspect a build on your own server. Read the commands and their output in the conversation.','在自己的服务器上检查构建记录，直接在对话里查看命令和执行结果。')}</small>
+        </label>
+      </fieldset>
+      <div class="results" aria-live="polite">
+        <article class="feature file">
+          <blockquote>{t('Chart my monthly expenses from this CSV.','把这份 CSV 里的支出按月画成图。')}</blockquote>
+          <figure>
+            <figcaption>{t('Monthly expenses','每月支出')} <small>{t('Sample data · USD','示例数据 · 美元')}</small></figcaption>
+            <div class="bars">
+              {amounts.map((amount,i) => (
+                <div>
+                  <span>{amount}</span>
+                  <i style={{height: amount/4+'px'}}></i>
+                  <span>{months[i]}</span>
+                </div>
+              ))}
+            </div>
+          </figure>
+          <p>{t('May had the highest spend at $420, up $110 from April.','5 月支出最高，达 420 美元，比 4 月多了 110 美元。')}</p>
+        </article>
+        <article class="feature ssh">
+          <blockquote>{t('Why did the last build fail?','上次构建为什么失败了？')}</blockquote>
+          <figure>
+            <figcaption>{t('Build log','构建日志')} <small>{t('Example · SSH','示例 · SSH')}</small></figcaption>
+            <pre><code><span>$</span> tail -n 3 build.log
+> web@1.0.0 build
+> vite build
+<strong>sh: vite: not found</strong></code></pre>
+          </figure>
+          <p>{t('The build stopped before compilation. The shell couldn’t find Vite. Check whether the build installed dev dependencies.','还没开始编译就停了。Shell 找不到 Vite，先检查构建环境是否安装了开发依赖。')}</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .features{background:var(--ink);color:var(--paper);padding:94px 0 124px}
+  h2{margin-bottom:60px}
+  em{color:#ffa376}
+  .scenes{display:grid;grid-template-columns:40% 49%;justify-content:space-between;align-items:center}
+  label{display:block;cursor:pointer;padding:18px 24px;color:#b5b1b1;border-left:2px solid #494548}
+  label:hover{color:white}
+  label:has(:checked){border-color:#ff9a67;color:var(--paper)}
+  label:has(:focus-visible){outline:2px solid #ff9a67;outline-offset:3px}
+  label span{font-size:clamp(21px,2vw,30px);letter-spacing:-.03em;font-weight:650}
+  label small{display:block;font-size:16px;line-height:1.6;margin-top:8px;max-width:365px}
+  .results{display:grid}
+  .feature{grid-area:1/1;visibility:hidden;opacity:0;align-self:center}
+  .scenes:has([value=file]:checked) .file,
+  .scenes:has([value=ssh]:checked) .ssh{visibility:visible;opacity:1}
+  blockquote{margin:0 0 22px auto;background:#3d3737;max-width:90%;width:fit-content;padding:12px 18px;border-radius:20px 20px 4px 20px}
+  figure{padding:24px 28px;border-radius:20px;border:1px solid #ffffff14;background:linear-gradient(145deg,#2c292b,#212126);box-shadow:0 12px 36px #0002}
+  figcaption{display:flex;align-items:center;justify-content:space-between;font-weight:650}
+  figcaption small,.bars span:last-child{font-size:13px;font-weight:500;color:#bebabc}
+  .bars{display:flex;margin-top:16px;align-items:flex-end;text-align:center;justify-content:space-around;font-size:14px}
+  .bars div{width:12%}
+  .bars i{display:block;width:min(100%,42px);margin:7px auto;background:linear-gradient(#ffbd89,#e9774c);border-radius:5px 5px 0 0;transform-origin:bottom}
+  pre{margin:24px 0 0;min-height:140px;font-size:15px;line-height:2;color:#dbd5d3;white-space:pre-wrap}
+  pre span,pre strong{color:#ffac80}
+  .feature p{margin:18px 0 0;line-height:1.65;color:#e3ddda;text-wrap:pretty}
+  @media(max-width:850px){
+    .features{padding:54px 0 70px}
+    .scenes{display:block}
+    h2{margin-bottom:30px}
+    fieldset{display:flex;margin-bottom:24px}
+    label{padding:12px 0;text-align:center;flex:1;border:0;border-bottom:2px solid #494548}
+    label span{font-size:16px}
+    label small{display:none}
+    figure{padding:18px 16px}
+    pre{font-size:14px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    label{transition:border-color .22s,color .22s}
+    .feature{transition:opacity .32s,visibility .32s}
+    .bars i{transition:transform .42s var(--ease-out)}
+    .scenes:has([value=ssh]:checked) .bars i{transform:scaleY(.04)}
+  }
+</style>

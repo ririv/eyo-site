@@ -34,7 +34,7 @@
     const trigger=document.getElementById('try');
     function start(event:MouseEvent){
       event.preventDefault();
-      game.scrollIntoView({block:'center',behavior:'instant'});
+      game.scrollIntoView({block:'center'});
       game.focus({preventScroll:true});
       if(state!=='running') play();
     }
@@ -51,13 +51,13 @@
         <rect x="34" y="4" width="15" height="8" rx="2" fill="none" stroke="currentColor"/><rect x="35.5" y="5.5" width="12" height="5" rx="1"/><path d="M50 6.5h1v3h-1z"/>
       </svg>
     </div>
-    <div class="appbar flex justify-between items-center">
+    <div class="appbar flex items-center">
       <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 6h14M2 12h10"/></svg>
-      <strong>Eyo</strong><span>···</span>
+      <strong>{t('Sunset Run','落日跑酷')}</strong>
     </div>
     <div class="chat">
       <div class="bubble">{t('Make me a game where a cat jumps over cacti at sunset.','做个小游戏，让小猫在落日下跳过仙人掌。')}</div>
-      <div class="reply"><img src={import.meta.env.BASE_URL+'eyo.png'} width="28" height="28" alt=""/> {t('Here’s Sunset Run. Tap to jump!','做好了，点一下让小猫跳起来！')}</div>
+      <div class="reply">{t('Here’s Sunset Run. Tap to jump!','做好了，点一下让小猫跳起来！')}</div>
       <button bind:this={game} class="game" onclick={play} aria-label={state==='running'?t('Jump','跳跃'):t('Play Sunset Run','玩落日跑酷')}>
         <svg viewBox="0 0 260 195" aria-hidden="true" shape-rendering="crispEdges">
           <defs>
@@ -84,10 +84,20 @@
         <span class="game-title">{state==='preview'?'SUNSET RUN':state==='over'?t('Score: ','得分：')+score:score}</span>
         {#if state!=='running'}<span class="play">{state==='over'?t('↻  Again','↻  重玩'):t('▶  Play','▶  开始')}</span>{/if}
       </button>
-      <div class="caption flex items-center justify-between"><strong>Sunset Run</strong><small>{t('Interactive demo','互动演示')}</small></div>
+      <div class="caption">{t('Interactive demo','互动演示')}</div>
     </div>
     <div class="composer" aria-hidden="true">
-      {t('Message Eyo…','输入消息…')}<div class="mt-4 flex justify-between items-center"><span>＋</span><b>↑</b></div>
+      {t('Message Eyo…','输入消息…')}
+      <div class="toolbar flex items-center">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M2 17a10 10 0 0 1 17-7M12 17v-5"/><path opacity=".45" d="M21 13l.6 1M22 17h0"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM10 9a2 2 0 1 1 3 2l-1 1M12 16h0"/></svg>
+        <span class="send">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <path d="M12 3.74Q12.52 3.74 12.89 4.11l7 7a1.25 1.25 0 1 1-1.77 1.77l-4.87-4.86V19a1.25 1.25 0 0 1-2.5 0V8.02L5.88 12.88a1.25 1.25 0 1 1-1.77-1.77l7-7Q11.48 3.74 12 3.74Z"/>
+          </svg>
+        </span>
+      </div>
     </div>
   </div>
 </div>
@@ -99,20 +109,29 @@
   .screen{border-radius:41px;overflow:hidden;background:white;padding:11px 15px 19px;font-size:14px;letter-spacing:-.02em}
   .status{padding:0 9px 0 14px;font-size:13px;font-weight:800;line-height:24px}
   .lens{height:24px;background:#090909;border-radius:18px;width:84px;position:absolute;left:50%;transform:translateX(-50%)}
-  .appbar{padding:18px 4px 27px;font-size:17px}
-  .appbar strong{font-weight:800}
-  .appbar span{font-size:21px;line-height:1;font-weight:bold}
-  .bubble{margin:0 0 24px auto;width:85%;padding:11px 15px;background:#f2f1ef;border-radius:19px 19px 4px 19px;font-weight:550;line-height:1.55}
-  .reply{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px}
+  .appbar{gap:6px;padding:14px 0 22px;font-size:14px;color:#444d60}
+  .appbar svg,.appbar strong{height:32px;background:#f7f8fa;border-radius:20px}
+  .appbar svg{width:32px;padding:7px}
+  .appbar strong{font-weight:660;line-height:32px;padding:0 12px}
+  .bubble{margin:0 0 28px auto;width:85%;padding:10px 13px;background:#f3f5f7;border-radius:15px 15px 4px 15px;font-weight:550;line-height:1.55}
+  .reply{font-size:14px;font-weight:580;margin-bottom:12px}
   .game{display:block;width:100%;isolation:isolate;position:relative;cursor:pointer;border-radius:15px;overflow:hidden;touch-action:manipulation;user-select:none;color:white}
   .game-title,.play{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;top:12%;font:900 20px/1 monospace;letter-spacing:.04em;text-shadow:0 3px #813f62}
   .play{top:33%;border-radius:50px;background:#241628;font:700 12px/1 Manrope Variable,sans-serif;letter-spacing:.02em;padding:9px 17px;text-shadow:none}
-  .game:hover .play{background:#462347}
-  .caption{padding:12px 2px 0;font-size:13px}
-  .caption small{color:#777;font-size:11px}
-  .composer{margin-top:42px;border-radius:24px;background:#f8f8f8;border:1px solid #e6e5e3;padding:11px 14px 9px;color:#777;font-size:13px;box-shadow:0 3px 8px #00000007}
-  .composer span,.composer b{font-size:20px;color:#19181b}
-  .composer b{background:#222;border-radius:50%;width:30px;text-align:center;color:#fff}
+  @media (hover:hover){.game:hover .play{background:#462347}}
+  @media (prefers-reduced-motion:no-preference){
+    .play{transition:background .2s,scale .2s}
+    .game:active .play{scale:.94}
+    .bubble,.reply{animation:message .44s ease-out backwards}
+    .bubble{animation-delay:.38s}
+    .reply{animation-delay:.55s}
+  }
+  @keyframes message{from{opacity:0;transform:translateY(7px)}}
+  .caption{padding:10px 0 0;color:#657083;font-size:12px;text-align:center}
+  .composer{margin-top:42px;border-radius:20px;background:#fff;border:1px solid #e3e5e9;padding:10px;color:#8a94a6;font-size:14px;box-shadow:0 3px 12px #1118270a}
+  .toolbar{margin-top:8px;gap:14px;color:#4b5563;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .toolbar svg{width:17px}
+  .send{display:grid;place-items:center;margin-left:auto;background:#8e51ff80;border-radius:50%;width:32px;height:32px;color:#fff}
   .screen:after{content:'';margin:15px auto -10px;display:block;width:100px;height:4px;border-radius:9px;background:#1a1918}
-  @media(max-width:390px){.device{width:285px}.reply{font-size:12px}.composer{margin-top:30px}}
+  @media(max-width:390px){.device{width:285px}.composer{margin-top:30px}}
 </style>

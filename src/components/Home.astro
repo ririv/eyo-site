@@ -4,25 +4,21 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/site.css';
 import Landscape from './Landscape.astro';
 import Phone from './Phone.svelte';
+import Examples from './Examples.astro';
 interface Props { lang:'en' | 'zh' }
 const {lang} = Astro.props;
 const zh=lang==='zh';
 const t=(en:string,cn:string)=>zh?cn:en;
 const base=import.meta.env.BASE_URL;
-const title=t('Eyo — An AI agent in your pocket','Eyo — 口袋里的 AI 助手');
-const intro=t('Build a game, run code, or work on a remote server. Tell Eyo what you want to do, right from your phone.','做个小游戏、运行代码，或连接远程服务器。拿起手机，告诉 Eyo 你想做什么。');
+const title=t('Eyo — A local-first AI agent in your pocket','Eyo — 口袋里的本地 AI 助手');
+const intro=t('Eyo runs code and processes files right on your phone. Connect a model running on the same device, and the whole task can stay local.','Eyo 直接在手机上运行代码、处理文件。接入同一台设备上的模型，整个任务都能在本地完成。');
 const repo="https://github.com/ririv/eyo-site";
-const icon=base+'eyo.png';
-const examples=[
-  [t('Create on your phone','在手机上创作'),t('Ask Eyo to make a playable game. Try it, then ask for a faster pace or a new level in the same conversation.','描述你想玩的游戏，直接预览效果，再在同一段对话里调整速度、加个关卡。'),t('Make a one-tap game about a cat at sunset.','做个单击就能玩的猫咪跑酷，背景是落日。')],
-  [t('Work with your files','处理文件'),t('Give Eyo a file you choose. Ask it to write and run a script, then check the result before you share it.','选一份文件交给 Eyo，告诉它要怎么处理。让它编写并运行脚本，再检查结果。'),t('Turn my expense CSV into a chart by month.','把这份支出表按月份画成图。')],
-  [t('Connect over SSH','连接远程设备'),t('Connect a machine you control and ask Eyo to inspect a project. Review the commands and their output from your phone.','连接你自己的服务器，让 Eyo 检查项目。在手机上查看命令和执行结果。'),t('Check the last failed build and explain what broke.','检查上一次构建失败的原因。')],
-];
+const icon=base+'mark.svg';
 const faq=[
+  [t('What leaves my device?','哪些数据会离开我的设备？'),t('For local tasks, Eyo runs tools and processes files on your device. If you choose a cloud model, Eyo sends it your request and the context it needs, which can include file contents and tool output. With a model running on the same device, the entire task can run locally. Tools that use the internet or SSH still communicate with the services you choose.','本地任务的工具执行和文件处理都在你的设备上完成。使用云端模型时，Eyo 会把请求和必要的上下文发给模型服务商，其中可能包含文件内容和工具输出。模型也部署在这台设备上时，任务可以全程在本地完成。主动使用联网工具或 SSH 时，仍会与对应服务通信。')],
   [t('Can I install Eyo today?','现在能下载 Eyo 吗？'),t('Eyo is in development. There is no public build yet. We’ll post Android testing details on this page and in the project’s GitHub Releases.','Eyo 还在开发中，暂无公开安装包。Android 测试消息会发布在本页和官网仓库的 GitHub Releases。')],
   [t('Which devices will it support?','支持哪些设备？'),t('We’re testing Android first. iPhone, iPad and desktop versions are in development. Features vary by platform and build.','目前优先测试 Android，iPhone、iPad 和桌面版也在开发。不同系统和版本支持的功能会有差异。')],
-  [t('Can I choose my own model?','能选择模型吗？'),t('Yes. Eyo can connect to supported providers including OpenAI and DeepSeek. You need access to the provider you choose, and its usage fees may apply.','可以。Eyo 支持连接 OpenAI、DeepSeek 等模型服务。需要你有相应的使用权限，服务商可能按用量收费。')],
-  [t('What runs on my device?','哪些操作在本机运行？'),t('The app can run tools on your device or a connected machine. If you choose a cloud model, requests and relevant context go to that provider. The game on this page runs entirely in your browser.','应用可以在本机或已连接的设备上运行工具。选择云端模型时，请求和相关上下文会发给对应的服务商。本页的小游戏完全在浏览器内运行。')],
+  [t('Can I choose my own model?','能选择模型吗？'),t('Connect a compatible model running on your device or choose a cloud provider such as OpenAI or DeepSeek. Cloud providers may charge for usage.','可以接入在本机运行的兼容模型，也可以选择 OpenAI、DeepSeek 等云端服务。云端服务商可能按用量收费。')],
 ];
 ---
 <!doctype html>
@@ -30,11 +26,11 @@ const faq=[
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title><meta name="description" content={intro}/>
-  <link rel="icon" href={icon} type="image/png"/>
+  <link rel="icon" href={icon} type="image/svg+xml"/>
   <link rel="alternate" hreflang="en" href={new URL(base,Astro.site)}/>
   <link rel="alternate" hreflang="zh-CN" href={new URL(base+'zh/',Astro.site)}/>
   <meta property="og:title" content={title}/><meta property="og:description" content={intro}/>
-  <meta property="og:image" content={new URL(icon, Astro.site)}/>
+  <meta property="og:image" content={new URL(base+'eyo.png', Astro.site)}/>
   <meta name="theme-color" content="#fcf8ef"/>
 </head>
 <body>
@@ -42,7 +38,7 @@ const faq=[
     <div class="hero" id="top">
       <Landscape/>
       <header class="wrap relative flex items-center justify-between">
-        <a class="brand flex items-center" href="#top"><img src={icon} alt="" width="44" height="44"/>Eyo</a>
+        <a class="brand flex items-center" href="#top"><img src={base+'eyo.png'} alt="" width="44" height="44"/>Eyo</a>
         <nav class="flex items-center" aria-label={t('Navigation','导航')}>
           <a class="wide" href="#features">{t('Features','功能')}</a>
           <a class="wide" href="#faq">{t('FAQ','常见问题')}</a>
@@ -50,7 +46,7 @@ const faq=[
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
             {t('中文','English')}
           </a>
-          <a class="mini-pill" href="#updates">{t('Get updates','关注进展')} <span>↗</span></a>
+          <a class="mini-pill" href="#updates">{t('Get updates','关注进展')}</a>
         </nav>
       </header>
       <div class="wrap stage relative">
@@ -62,32 +58,25 @@ const faq=[
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2q0-2 2-1l9 6q1.5 1 0 2l-9 6q-2 1-2-1z"/></svg>
               {t('Try the demo','试玩演示')}
             </a>
-            <a href="#features">{t('Explore features','查看功能')} <span>↓</span></a>
+            <a href="#features">{t('Explore features','查看功能')}</a>
           </div>
         </section>
         <Phone {zh} client:load/>
       </div>
     </div>
-    <section class="wrap features" id="features">
-      <h2>{t('Start with a','从一个')} <em>{t('request.','想法开始。')}</em></h2>
-      {examples.map(([name,detail,prompt],i)=>
-        <article class="feature">
-          <span class="index">0{i+1}</span>
-          <div><h3>{name}</h3><p>{detail}</p></div>
-          <blockquote>{prompt}</blockquote>
-        </article>)}
-    </section>
+    <Examples {lang}/>
     <section class="wrap faq" id="faq">
       <h2>{t('Questions','常见问题')}<em>?</em></h2>
       <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
     </section>
     <footer id="updates">
       <div class="wrap">
+        <div class="moon" aria-hidden="true"><img src={base+'eyo.png'} alt="" loading="lazy" /></div>
         <h2>{t('Follow','关注')} <em>Eyo.</em></h2>
         <p>{t('Android testing is coming first. On GitHub, choose Watch → Custom → Releases for announcements.','Android 将率先开放测试。在 GitHub 点击 Watch → Custom → Releases，即可收到发布通知。')}</p>
-        <a class="pill" href={repo}>{t('Follow on GitHub','在 GitHub 上关注')} ↗</a>
+        <a class="pill" href={repo}>{t('Follow on GitHub','在 GitHub 上关注')}</a>
         <div class="flex justify-between border-t border-white/20 pt-6 mt-20 text-sm">
-          <span>© Eyo</span><a href="#top">{t('Back to top','回到顶部')} ↑</a>
+          <span>© Eyo</span><a href="#top">{t('Back to top','回到顶部')}</a>
         </div>
       </div>
     </footer>
