@@ -1,0 +1,46 @@
+---
+const noise = (x: number) => Math.sin(x * 184.46) * .5 + Math.cos(x * 487.133) * .5;
+const layers = [
+  {color:'#ffc090', points:[730,724,732,694,714,680,621,649,572,505,533,498,435,498,520,461,384]},
+  {color:'#f79765', points:[744,730,753,730,716,734,696,680,649,584,561,512,570,527,572,515,458]},
+  {color:'#cf6a49', points:[785,743,773,780,764,771,726,719,668,696,616,646,691,613,577,562,549]},
+  {color:'#813f38', points:[768,786,790,806,792,809,810,776,735,780,727,690,720,681,617,639,563]},
+  {color:'#37262b', points:[734,796,776,831,838,849,861,850,832,843,806,775,762,764,723,691,664]},
+  {color:'#19191d', points:[803,823,859,849,876,879,880,878,871,881,875,868,824,790,796,731,730]},
+];
+const ridges = layers.map(({points,color},i)=>{
+  const y = (x:number) => {
+    const n = Math.floor(x/100);
+    return points[n] + (points[n+1]-points[n]) * (x%100)/100
+      + Math.sin(x/27+i)*6 + Math.sin(x/9+2*i)*2 + noise(x/10)*2;
+  };
+  return {color, path: 'M0 900 '+Array.from({length:800},(_,j)=>'L'+(2*j)+' '+Math.round(y(j*2))).join(' ')+'V900Z',
+    trees: i < 3 ? [] : Array.from({length:120},(_,j)=>{
+      const x = (noise(j+i*50)+1)*175;
+      const pos = j%2 ? x : 1598-x;
+      const scale = (.12+.45*(1+noise(j*2.35))) * ((i-2)/2.3) * Math.pow(1-x/380,1.3);
+      return 'translate('+Math.round(pos)+' '+Math.round(y(pos)+3)+') scale('+scale.toFixed(2)+')';
+    })
+  }
+});
+---
+<svg aria-hidden="true" class="landscape" viewBox="0 0 1600 880" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ff8247"/><stop offset="1" stop-color="#ffca78"/>
+    </linearGradient>
+    <path id="pine" d="M-1 0v-12l-15 3 6-7-5 1 8-11-6 2 6-9-4 1 6-11-4 1 6-13-3 2 4-11-2 1L0-85 4-64 2-65 6-54 4-55 9-44 5-45 11-32 7-34 13-22 8-26 16-12 11-15 16-9 1-12V0Z"/>
+    <path id="gull" d="M0 0Q9-2 15 5Q20-1 33 0Q23 1 15 10Q11 4 0 0"/>
+  </defs>
+  <circle cx="1270" cy="410" r="217" fill="url(#sun)" />
+  <g fill="#382922">
+    <use href="#gull" transform="translate(1394 246) rotate(-17)"/>
+    <use href="#gull" transform="translate(1436 217) scale(.65) rotate(-15)"/>
+    <use href="#gull" transform="translate(1473 245) scale(.45)"/>
+    <use href="#gull" transform="translate(856 545) scale(.68) rotate(12)"/>
+    <use href="#gull" transform="translate(818 564) scale(.4)"/>
+  </g>
+  {ridges.map(({path,color,trees})=><g fill={color}>
+    <path d={path}/>{trees.map(transform=><use href="#pine" transform={transform}/>)}
+  </g>)}
+</svg>
